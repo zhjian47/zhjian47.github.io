@@ -1,0 +1,43 @@
+# 中文版上线前对搜索引擎隐藏（页面同时输出 noindex，后续恢复只需移除本行）
+User-agent: *
+Allow: /
+Disallow: /zh/
+
+# 允许主流 AI 搜索引擎 / 生成式引擎爬虫抓取（GEO）
+User-agent: GPTBot
+Allow: /
+Disallow: /zh/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /zh/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /zh/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /zh/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /zh/
+
+User-agent: Claude-Web
+Allow: /
+Disallow: /zh/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /zh/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /zh/
+
+User-agent: Baiduspider
+Allow: /
+Disallow: /zh/
+
+Sitemap: https://www.gooyerint.com/sitemap.xml

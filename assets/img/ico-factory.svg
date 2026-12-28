@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect width="128" height="128" rx="24" fill="#0a1a33"/>
+  <g fill="none" stroke="#d9b25f" stroke-width="6.5" stroke-linejoin="round" stroke-linecap="round">
+    <!-- factory building -->
+    <path d="M30 92 V58 l18 12 V58 l18 12 V58 l18 12 V44 l16-8 v56"/>
+    <!-- base line -->
+    <path d="M26 92 h78"/>
+    <!-- door -->
+    <path d="M56 92 v-12 h10 v12"/>
+    <!-- chimney smoke dots -->
+    <circle cx="94" cy="30" r="2.6" fill="#d9b25f" stroke="none"/>
+    <circle cx="100" cy="22" r="2" fill="#d9b25f" stroke="none" opacity=".7"/>
+  </g>
+</svg>

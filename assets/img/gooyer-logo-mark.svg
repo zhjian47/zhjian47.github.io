@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="GooYer logo">
+  <defs>
+    <linearGradient id="gyG" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9e9bd"/>
+    </linearGradient>
+  </defs>
+  <polygon points="40,14 76,50 40,86 4,50" fill="#c6dda2"/>
+  <polygon points="62,14 98,50 62,86 26,50" fill="#178a46"/>
+  <circle cx="56" cy="50" r="25" fill="none" stroke="#ffffff" stroke-width="3.2"/>
+  <text x="56" y="62" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="35" font-weight="700" fill="url(#gyG)">G</text>
+</svg>
