@@ -527,3 +527,7 @@ body:not([data-lang="zh"]) .product-hero-right .ph-small{font-size:clamp(14px,1.
   .mega-label,.logo-text .en,.foot-col h4,.stat .v,.stat .u,.km b,.m b){letter-spacing:0}
 /* 阿语文本行高放宽（连写文字需要更高行高） */
 [dir="rtl"] :where(p,li,.hero-sub,.sys-desc,.p-desc){line-height:1.85}
+/* 产品页页头 RTL：文字整体移到左侧，远离右侧罐体背景；遮罩镜像为右深左浅 */
+[dir="rtl"] .product-hero-left{margin-right:auto;justify-self:start;text-align:left}
+[dir="rtl"] .product-hero-left .hero-cta{justify-content:flex-end}
+[dir="rtl"] .product-hero::after{background:linear-gradient(270deg,rgba(6,13,24,.82) 0%,rgba(6,13,24,.4) 22%,rgba(6,13,24,.05) 40%,rgba(6,13,24,0) 55%)}

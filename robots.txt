@@ -40,4 +40,4 @@ User-agent: Baiduspider
 Allow: /
 Disallow: /zh/
 
-Sitemap: https://www.gooyerint.com/sitemap.xml
+Sitemap: https://www.gooyercoatings.com/sitemap.xml
