@@ -27,7 +27,7 @@
     "availableLanguage": ["English", "Chinese", "Korean"]
   },
   "areaServed": "Worldwide"
-}</script><script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script><script type="application/json" data-i18n-form>{"labels":{"name":"Имя","company":"Компания","email":"Email","country":"Страна","intent":"Объём / потребность","message":"Сообщение","phone":"Телефон","social":"Предпочтительная соцсеть","social_account":"Аккаунт соцсети"},"privacyBefore":"Отправляя форму, вы соглашаетесь с нашей ","privacyAfter":". Мы используем ваши данные только для ответа на ваш запрос.","sentFrom":"Отправлено с формы на сайте","docSubject":"Запрос технических документов - Golden Armor защитная плёнка распылением","inquirySubject":"Запрос с сайта - Golden Armor защитная плёнка распылением","docNeedEmail":"Укажите email или аккаунт соцсети, чтобы мы могли отправить документы.","docOk":"✅ Ваш запрос документов получен! Наша команда проверит его и отправит документы на вашу почту.","inquiryOk":"Спасибо — мы получили ваш запрос и ответим в течение одного рабочего дня.","mailtoDoc":"✅ Открывается почтовый клиент с заполненным запросом документов — просто нажмите «Отправить».","mailtoInquiry":"Открывается ваш почтовый клиент с заполненным запросом — просто нажмите «Отправить».","failMailto":"Не удалось отправить онлайн — открывается ваш почтовый клиент, нажмите «Отправить».","sending":"Отправка…","submitting":"Отправка…","fallbackNote":"Если почтовый клиент не открылся, позвоните по номеру +86-21-6221 9266 или напишите на sales@gooyerint.com.","privacyLink":"Политикой конфиденциальности"}</script><script>/* ============================================================
+}</script><script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script><script type="application/json" data-i18n-form>{"labels":{"name":"Имя","company":"Компания","email":"Email","country":"Страна","intent":"Объём / потребность","message":"Сообщение","phone":"Телефон","social":"Предпочтительная соцсеть","social_account":"Аккаунт соцсети"},"privacyBefore":"Отправляя форму, вы соглашаетесь с нашей ","privacyAfter":". Мы используем ваши данные только для ответа на ваш запрос.","sentFrom":"Отправлено с формы на сайте","docSubject":"Запрос технических документов - Golden Armor защитная плёнка распылением","inquirySubject":"Запрос с сайта - Golden Armor защитная плёнка распылением","docNeedEmail":"Укажите email или аккаунт соцсети, чтобы мы могли отправить документы.","needContact":"Укажите хотя бы один способ связи: email, телефон или аккаунт соцсети.","docOk":"✅ Ваш запрос документов получен! Наша команда проверит его и отправит документы на вашу почту.","inquiryOk":"Спасибо — мы получили ваш запрос и ответим в течение одного рабочего дня.","mailtoDoc":"✅ Открывается почтовый клиент с заполненным запросом документов — просто нажмите «Отправить».","mailtoInquiry":"Открывается ваш почтовый клиент с заполненным запросом — просто нажмите «Отправить».","failMailto":"Не удалось отправить онлайн — открывается ваш почтовый клиент, нажмите «Отправить».","sending":"Отправка…","submitting":"Отправка…","fallbackNote":"Если почтовый клиент не открылся, позвоните по номеру +86-21-6221 9266 или напишите на sales@gooyerint.com.","privacyLink":"Политикой конфиденциальности"}</script><script>/* ============================================================
    顾尔集团 GOOYER · 交互脚本（Astro 构建版）
    header/footer/语言切换已由 Astro 构建期展开为静态 HTML，
    本文件只负责运行时交互：滚动显现、移动端菜单、下拉、表单
@@ -45,6 +45,20 @@
     endpoint: "https://api.web3forms.com/submit",
     accessKey: "62528571-12c6-4efa-aeb2-bc8318f70906",
   };
+
+  // GA4 配置：正式域名落定、开通 Google Analytics 后，把测量 ID（形如 G-XXXXXXXXXX）
+  // 填到 measurementId 即全站生效（Base.astro 会注入 gtag 加载器）。
+  // 埋点已预布：询盘提交 / 资料申请 / WhatsApp 点击 / 资料文档请求。
+  // 留空时零开销：不加载脚本、不输出任何代码。
+  var GA4 = {
+    measurementId: "", // 例如 "G-1AB2CD34EF"
+  };
+  // 埋点辅助：GA4 未配置或 gtag 未就绪时静默跳过
+  function trackEvent(name, params) {
+    if (GA4.measurementId && typeof window.gtag === "function") {
+      window.gtag("event", name, params || {});
+    }
+  }
   function formEnabled() {
     return FORM.accessKey && FORM.accessKey.indexOf("YOUR_") !== 0;
   }
@@ -97,6 +111,15 @@
     });
     document.querySelectorAll(".mega-tab[data-go]").forEach(function (tab) {
       tab.addEventListener("click", function () { window.location.href = tab.getAttribute("data-go"); });
+    });
+  }
+
+  // ---------- WhatsApp 点击埋点（GA4） ----------
+  function initWhatsAppTracking() {
+    document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"]').forEach(function (a) {
+      a.addEventListener("click", function () {
+        trackEvent("whatsapp_click", { page_path: location.pathname });
+      });
     });
   }
 
@@ -193,11 +216,18 @@
         var isDocForm = form.hasAttribute("data-doc-form");
         var fd = new FormData(form);
         var email = (fd.get("email") || "").trim();
+        var phone = (fd.get("phone") || "").trim();
         var social = (fd.get("social_account") || "").trim();
 
-        // 资料申请表单：邮箱或社媒至少填一项，其余表单保持邮箱必填
+        // 统一联系方式校验：电话/邮箱/社媒至少填一项（资料表单沿用原口径）
         if (isDocForm && !email && !social) {
           showMsg(F.docNeedEmail, false);
+          return;
+        }
+        if (!isDocForm && !email && !phone && !social) {
+          showMsg(F.needContact || (zh
+            ? "电话、邮箱、社媒账号请至少填写一项，以便我们与您联系。"
+            : "Please provide at least one contact method: email, phone, or social account."), false);
           return;
         }
 
@@ -218,6 +248,11 @@
         fd.append("_subject", subject);
         if (email) fd.append("_replyto", email);
         fd.append("page_url", location.href);
+        // GA4 事件：询盘/资料提交
+        trackEvent(isDocForm ? "document_request" : "inquiry_submit", {
+          form_type: isDocForm ? "docs" : "contact",
+          page_path: location.pathname
+        });
         if (btn) { btn.disabled = true; btn.textContent = F.sending; }
         showMsg(F.submitting, true);
 
@@ -338,6 +373,7 @@
     initMobileMenu();
     initDropdown();
     initForms();
+    initWhatsAppTracking();
     initCertModal();
     initVideoExclusive();
     initCookieBanner();

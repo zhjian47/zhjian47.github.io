@@ -4,7 +4,7 @@
 .pv-wrap p,.pv-wrap li{color:var(--muted);font-size:14.5px;line-height:1.85;margin:0 0 10px}
 .pv-wrap ul{margin:0 0 12px;padding-left:22px}
 .pv-wrap b{color:var(--ink)}
-.pv-meta{color:var(--muted-2);font-size:13px;margin-top:18px}</style><script type="application/json" data-i18n-form>{"labels":{"name":"姓名","company":"公司","email":"邮箱","country":"国家/地区","intent":"采购量/需求","message":"留言","phone":"电话","social":"常用社媒","social_account":"社媒账号"},"privacyBefore":"提交即表示您同意我们的","privacyAfter":"。我们仅将您的信息用于回复本次询盘。","sentFrom":"来自网站表单","docSubject":"技术资料申请 - 金甲战衣 Golden Armor","inquirySubject":"网站询盘 - 金甲战衣 Golden Armor","docNeedEmail":"请至少填写邮箱或社媒账号，以便我们发送资料。","docOk":"✅ 已收到您的资料申请！我们会人工审核后将资料发送至您的邮箱。","inquiryOk":"已收到您的询盘！我们将在 1 个工作日内回复。","mailtoDoc":"✅ 正在为您打开邮件客户端，资料申请已自动填写——直接发送即可。","mailtoInquiry":"正在为您打开邮件客户端，内容已自动填写——直接发送即可。","failMailto":"在线提交未成功，已为您打开邮件客户端，请直接发送。","sending":"正在提交…","submitting":"正在提交…","fallbackNote":"若邮件客户端未自动打开，请致电 +86-21-6221 9266 或发邮件至 sales@gooyerint.com。","privacyLink":"隐私政策"}</script><script>/* ============================================================
+.pv-meta{color:var(--muted-2);font-size:13px;margin-top:18px}</style><script type="application/json" data-i18n-form>{"labels":{"name":"姓名","company":"公司","email":"邮箱","country":"国家/地区","intent":"采购量/需求","message":"留言","phone":"电话","social":"常用社媒","social_account":"社媒账号"},"privacyBefore":"提交即表示您同意我们的","privacyAfter":"。我们仅将您的信息用于回复本次询盘。","sentFrom":"来自网站表单","docSubject":"技术资料申请 - 金甲战衣 Golden Armor","inquirySubject":"网站询盘 - 金甲战衣 Golden Armor","docNeedEmail":"请至少填写邮箱或社媒账号，以便我们发送资料。","needContact":"电话、邮箱、社媒账号请至少填写一项，以便我们与您联系。","docOk":"✅ 已收到您的资料申请！我们会人工审核后将资料发送至您的邮箱。","inquiryOk":"已收到您的询盘！我们将在 1 个工作日内回复。","mailtoDoc":"✅ 正在为您打开邮件客户端，资料申请已自动填写——直接发送即可。","mailtoInquiry":"正在为您打开邮件客户端，内容已自动填写——直接发送即可。","failMailto":"在线提交未成功，已为您打开邮件客户端，请直接发送。","sending":"正在提交…","submitting":"正在提交…","fallbackNote":"若邮件客户端未自动打开，请致电 +86-21-6221 9266 或发邮件至 sales@gooyerint.com。","privacyLink":"隐私政策"}</script><script>/* ============================================================
    顾尔集团 GOOYER · 交互脚本（Astro 构建版）
    header/footer/语言切换已由 Astro 构建期展开为静态 HTML，
    本文件只负责运行时交互：滚动显现、移动端菜单、下拉、表单
@@ -22,6 +22,20 @@
     endpoint: "https://api.web3forms.com/submit",
     accessKey: "62528571-12c6-4efa-aeb2-bc8318f70906",
   };
+
+  // GA4 配置：正式域名落定、开通 Google Analytics 后，把测量 ID（形如 G-XXXXXXXXXX）
+  // 填到 measurementId 即全站生效（Base.astro 会注入 gtag 加载器）。
+  // 埋点已预布：询盘提交 / 资料申请 / WhatsApp 点击 / 资料文档请求。
+  // 留空时零开销：不加载脚本、不输出任何代码。
+  var GA4 = {
+    measurementId: "", // 例如 "G-1AB2CD34EF"
+  };
+  // 埋点辅助：GA4 未配置或 gtag 未就绪时静默跳过
+  function trackEvent(name, params) {
+    if (GA4.measurementId && typeof window.gtag === "function") {
+      window.gtag("event", name, params || {});
+    }
+  }
   function formEnabled() {
     return FORM.accessKey && FORM.accessKey.indexOf("YOUR_") !== 0;
   }
@@ -74,6 +88,15 @@
     });
     document.querySelectorAll(".mega-tab[data-go]").forEach(function (tab) {
       tab.addEventListener("click", function () { window.location.href = tab.getAttribute("data-go"); });
+    });
+  }
+
+  // ---------- WhatsApp 点击埋点（GA4） ----------
+  function initWhatsAppTracking() {
+    document.querySelectorAll('a[href*="wa.me"], a[href*="whatsapp"]').forEach(function (a) {
+      a.addEventListener("click", function () {
+        trackEvent("whatsapp_click", { page_path: location.pathname });
+      });
     });
   }
 
@@ -170,11 +193,18 @@
         var isDocForm = form.hasAttribute("data-doc-form");
         var fd = new FormData(form);
         var email = (fd.get("email") || "").trim();
+        var phone = (fd.get("phone") || "").trim();
         var social = (fd.get("social_account") || "").trim();
 
-        // 资料申请表单：邮箱或社媒至少填一项，其余表单保持邮箱必填
+        // 统一联系方式校验：电话/邮箱/社媒至少填一项（资料表单沿用原口径）
         if (isDocForm && !email && !social) {
           showMsg(F.docNeedEmail, false);
+          return;
+        }
+        if (!isDocForm && !email && !phone && !social) {
+          showMsg(F.needContact || (zh
+            ? "电话、邮箱、社媒账号请至少填写一项，以便我们与您联系。"
+            : "Please provide at least one contact method: email, phone, or social account."), false);
           return;
         }
 
@@ -195,6 +225,11 @@
         fd.append("_subject", subject);
         if (email) fd.append("_replyto", email);
         fd.append("page_url", location.href);
+        // GA4 事件：询盘/资料提交
+        trackEvent(isDocForm ? "document_request" : "inquiry_submit", {
+          form_type: isDocForm ? "docs" : "contact",
+          page_path: location.pathname
+        });
         if (btn) { btn.disabled = true; btn.textContent = F.sending; }
         showMsg(F.submitting, true);
 
@@ -315,6 +350,7 @@
     initMobileMenu();
     initDropdown();
     initForms();
+    initWhatsAppTracking();
     initCertModal();
     initVideoExclusive();
     initCookieBanner();
